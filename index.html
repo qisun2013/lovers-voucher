@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="给你的券">
+<meta name="theme-color" content="#EF5A4C">
+<title>给你的 18 张购物券</title>
+<style>
+:root{
+  --bg:#FFF3EC; --bg2:#FFE7DC; --surface:#FFFFFF;
+  --ink:#3A1522; --ink-soft:#96626F;
+  --rose:#E8557A; --coral:#EF5A4C; --gold:#C1892A; --gold-soft:#EFD79A;
+  --line:rgba(58,21,34,.14); --line-strong:rgba(58,21,34,.28);
+  --good:#2FA36B;
+  --shadow:0 10px 30px -12px rgba(120,30,50,.45);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1E0C15; --bg2:#2A0F1C; --surface:#2E1320;
+    --ink:#FBE9EE; --ink-soft:#C79AA6;
+    --rose:#FF6E90; --coral:#FF7A6B; --gold:#E7C67A; --gold-soft:#7A5A24;
+    --line:rgba(255,220,230,.16); --line-strong:rgba(255,220,230,.32);
+    --good:#5FD39A;
+    --shadow:0 14px 34px -14px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="light"]{
+  --bg:#FFF3EC; --bg2:#FFE7DC; --surface:#FFFFFF;
+  --ink:#3A1522; --ink-soft:#96626F;
+  --rose:#E8557A; --coral:#EF5A4C; --gold:#C1892A; --gold-soft:#EFD79A;
+  --line:rgba(58,21,34,.14); --line-strong:rgba(58,21,34,.28);
+  --good:#2FA36B; --shadow:0 10px 30px -12px rgba(120,30,50,.45);
+}
+:root[data-theme="dark"]{
+  --bg:#1E0C15; --bg2:#2A0F1C; --surface:#2E1320;
+  --ink:#FBE9EE; --ink-soft:#C79AA6;
+  --rose:#FF6E90; --coral:#FF7A6B; --gold:#E7C67A; --gold-soft:#7A5A24;
+  --line:rgba(255,220,230,.16); --line-strong:rgba(255,220,230,.32);
+  --good:#5FD39A; --shadow:0 14px 34px -14px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,system-ui,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(120% 80% at 50% -10%, var(--bg2), transparent 60%),
+    var(--bg);
+  min-height:100vh; min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+.wrap{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 40px)}
+
+/* ---------- Header ---------- */
+.eyebrow{
+  font-size:12px;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--coral);font-weight:600;margin:0 0 10px;
+}
+h1{
+  font-size:29px;line-height:1.25;margin:0;font-weight:800;
+  letter-spacing:.01em;text-wrap:balance;
+}
+h1 .amt{color:var(--coral)}
+.lede{margin:10px 0 0;color:var(--ink-soft);font-size:15px;max-width:34ch}
+
+.stats{
+  display:flex;gap:10px;margin:20px 0 6px;flex-wrap:wrap;
+}
+.stat{
+  flex:1 1 0;min-width:96px;background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);
+}
+.stat .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.stat .v{font-size:22px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:13px;font-weight:600;color:var(--ink-soft)}
+
+.intim{margin-top:8px}
+.bar{height:9px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--rose),var(--coral));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+.today{
+  display:flex;align-items:center;gap:9px;margin:18px 0 4px;padding:11px 14px;
+  border-radius:14px;font-size:14px;font-weight:600;border:1px solid var(--line);
+  background:var(--surface);box-shadow:var(--shadow);
+}
+.today .dot{width:9px;height:9px;border-radius:99px;flex:none}
+.today.ready .dot{background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 25%,transparent)}
+.today.done .dot{background:var(--ink-soft)}
+.today .sub{color:var(--ink-soft);font-weight:500}
+
+.section-title{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 12px}
+.section-title h2{font-size:16px;margin:0;font-weight:700}
+.section-title span{font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+/* ---------- Heart grid (18 vouchers laid out as a heart) ---------- */
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;max-width:380px;margin:0 auto}
+.ticket{
+  position:relative;border:none;cursor:pointer;font:inherit;color:#fff;
+  aspect-ratio:1/1;border-radius:15px;padding:5px;overflow:hidden;isolation:isolate;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:linear-gradient(150deg,#F2705E,#E33F6A);box-shadow:var(--shadow);
+  transition:transform .12s ease, box-shadow .2s ease, filter .2s ease;
+}
+.ticket:active{transform:scale(.93)}
+.ticket:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.ticket .ci{font-size:clamp(11px,3.6vw,16px);line-height:1;position:relative;z-index:1}
+.ticket .cv{font-size:clamp(13px,4.8vw,21px);font-weight:800;letter-spacing:-.02em;line-height:1;
+  font-variant-numeric:tabular-nums;position:relative;z-index:1}
+.ticket .cn{font-size:clamp(7px,2.1vw,10px);font-weight:700;opacity:.82;letter-spacing:.03em;position:relative;z-index:1}
+.ticket .shine{position:absolute;inset:0;z-index:0;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-45%)}
+.ticket.unlocked{background:linear-gradient(150deg,#EEC45E,#C1892A);
+  box-shadow:0 10px 24px -8px rgba(180,120,20,.55)}
+.ticket.unlocked .shine{animation:shine 3s ease-in-out infinite}
+@keyframes shine{0%,100%{transform:translateX(-60%)}50%{transform:translateX(60%)}}
+.ticket.used{background:linear-gradient(150deg,#C7A9AF,#9B7E85);filter:grayscale(.3);cursor:default}
+.ticket.used:active{transform:none}
+.ticket.used .cv{opacity:.85}
+
+.footer{margin-top:30px;text-align:center;color:var(--ink-soft);font-size:12.5px;line-height:1.7}
+.footer .sig{font-weight:600;color:var(--ink)}
+.footer button{background:none;border:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- Modal ---------- */
+.scrim{
+  position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(30,8,16,.55);backdrop-filter:blur(3px);
+  padding:0;
+}
+.scrim.open{display:flex;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{
+  width:100%;max-width:560px;background:var(--surface);
+  border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 24px);
+  box-shadow:0 -20px 50px -20px rgba(0,0,0,.5);
+  animation:rise .32s cubic-bezier(.2,.9,.2,1);max-height:92vh;overflow:auto;
+}
+@keyframes rise{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet .grab{width:40px;height:5px;border-radius:99px;background:var(--line-strong);margin:0 auto 16px}
+
+.q-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pips{display:flex;gap:7px}
+.pip{width:24px;height:8px;border-radius:99px;background:var(--line)}
+.pip.on{background:var(--gold)}
+.pip.cur{background:var(--coral)}
+.q-close{background:none;border:none;color:var(--ink-soft);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
+
+.q-kind{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;margin-bottom:8px}
+.q-kind.brain{color:var(--coral)}
+.q-kind.love{color:var(--rose)}
+.q-text{font-size:21px;font-weight:800;line-height:1.4;margin:0 0 20px;text-wrap:balance}
+
+.opts{display:flex;flex-direction:column;gap:11px}
+.opt{
+  text-align:left;font:inherit;font-size:16px;font-weight:600;color:var(--ink);
+  background:var(--bg);border:1.5px solid var(--line);border-radius:15px;
+  padding:15px 16px;cursor:pointer;transition:transform .1s,border-color .15s,background .15s;
+}
+.opt:active{transform:scale(.98)}
+.opt:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.opt.correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--bg))}
+.opt.wrong{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 16%,var(--bg))}
+.opt.dim{opacity:.5}
+
+.love-do{
+  width:100%;margin-top:4px;font:inherit;font-size:17px;font-weight:800;color:#fff;
+  background:linear-gradient(120deg,var(--rose),var(--coral));border:none;border-radius:16px;
+  padding:17px;cursor:pointer;box-shadow:var(--shadow);transition:transform .1s}
+.love-do:active{transform:scale(.98)}
+.love-hint{color:var(--ink-soft);font-size:14px;margin:-6px 0 18px}
+
+/* result screens */
+.result{text-align:center;padding:6px 4px 4px}
+.result .big{font-size:52px;line-height:1;margin:6px 0 14px}
+.result h3{font-size:24px;margin:0 0 8px;font-weight:800}
+.result p{color:var(--ink-soft);font-size:15px;margin:0 auto 22px;max-width:30ch}
+.result .love-line{color:var(--rose);font-weight:700;font-size:17px;margin:14px auto 0;max-width:28ch}
+.btn{
+  width:100%;font:inherit;font-size:17px;font-weight:800;padding:16px;border-radius:16px;cursor:pointer;border:none;
+  transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.primary{color:#fff;background:linear-gradient(120deg,var(--rose),var(--coral));box-shadow:var(--shadow)}
+.btn.gold{color:#3a2400;background:linear-gradient(120deg,#EFCE7C,#D3A63C);box-shadow:var(--shadow)}
+.btn.ghost{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+
+/* redeem */
+.redeem-ticket{
+  background:linear-gradient(150deg,#E9B24A,#C1892A);color:#fff;border-radius:20px;
+  padding:24px;text-align:center;margin:6px 0 20px;position:relative;overflow:hidden}
+.redeem-ticket .lbl{font-size:13px;letter-spacing:.1em;opacity:.9;font-weight:600}
+.redeem-ticket .big{font-size:52px;font-weight:900;letter-spacing:-.02em;margin:2px 0}
+.redeem-ticket .code{font-size:13px;opacity:.9;font-variant-numeric:tabular-nums;letter-spacing:.12em}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:99px;font-size:14px;font-weight:600;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s;z-index:80;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* hearts burst */
+.hearts{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.hearts b{position:absolute;bottom:-40px;font-size:26px;animation:float 2.4s ease-in forwards}
+@keyframes float{to{transform:translateY(-115vh) rotate(40deg);opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+}
+@media (min-width:520px){ .grid{grid-template-columns:1fr 1fr 1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">FOR MY LOVE · 专属于你</p>
+  <h1>送你 18 张 <span class="amt">666 元</span> 购物券</h1>
+  <p class="lede">它们排成了一颗心。每张都要连闯 3 关才肯乖乖交出来，一天只能挑战一次——把这 18 颗心，一颗一颗为我点亮吧 ❤️</p>
+
+  <div class="stats">
+    <div class="stat"><div class="k">已解锁</div><div class="v" id="s-unlocked">0<small> / 18</small></div></div>
+    <div class="stat"><div class="k">已使用</div><div class="v" id="s-used">0<small> 张</small></div></div>
+    <div class="stat"><div class="k">总价值</div><div class="v" id="s-value">¥11,988</div></div>
+  </div>
+  <div class="intim">
+    <div class="section-title" style="margin:14px 2px 8px">
+      <h2>亲密值 <span id="intim-num" style="color:var(--rose)"></span></h2>
+      <span id="intim-lv"></span>
+    </div>
+    <div class="bar"><i id="intim-bar"></i></div>
+  </div>
+
+  <div class="today" id="today">
+    <span class="dot"></span>
+    <div><span id="today-main">今天可以挑战一次</span><br><span class="sub" id="today-sub">选一张券，开始闯关吧 💗</span></div>
+  </div>
+
+  <div class="section-title">
+    <h2>点亮这颗心 ❤️</h2>
+    <span id="grid-hint">点一张券开始</span>
+  </div>
+  <div class="grid" id="grid" role="list"></div>
+
+  <div class="footer">
+    <p class="sig" id="sig">写给最喜欢的你 ❤️</p>
+    <p>把这个页面「添加到主屏幕」，就像一个专属小 App。<br>进度会自动保存在你的手机里。</p>
+  </div>
+</div>
+
+<!-- Challenge / result sheet -->
+<div class="scrim" id="scrim" aria-hidden="true">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="闯关"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<script>
+/* =========================================================================
+   自定义区（可选）——想让题目更有"你们的味道"，就在这里加恋爱小测验。
+   格式：{kind:'brain', q:'问题', o:['选项A','选项B','选项C'], a:正确项从0开始}
+   这些题会当作"闯关题"（答错会失败），比如：
+   例：{kind:'brain', q:'我们第一次约会去了哪里？', o:['电影院','海边','火锅店'], a:1}
+   不填就用下面自带的题库，程序照样能用。
+   ========================================================================= */
+const CUSTOM = [
+  // { kind:'brain', q:'我们的纪念日是几月几号？', o:['5月20日','7月7日','10月1日'], a:0 },
+];
+
+/* 自带益智题（答错=挑战失败）——都是有点难度的烧脑题，需要认真想 */
+const BRAIN = [
+  {kind:'brain', q:'一件商品先涨价 20%，再降价 20%，现在的价格和最开始相比？', o:['比原来高','和原来一样','比原来低了约 4%'], a:2, hint:'涨和降的基数不一样哦'},
+  {kind:'brain', q:'池塘里的荷叶每天面积翻一倍，第 48 天正好长满整个池塘。那么第几天时，荷叶盖住了一半池塘？', o:['第 24 天','第 36 天','第 47 天'], a:2, hint:'翻倍的前一天'},
+  {kind:'brain', q:'按规律，下一项是？　1, 11, 21, 1211, 111221, ?', o:['312211','122111','111222'], a:0, hint:'把上一项"读出来"：111221 读作「三个1、两个2、一个1」'},
+  {kind:'brain', q:'一家有 3 个孩子，已知其中至少有一个是女孩。那么三个孩子全是女孩的概率是？', o:['1/8','1/7','1/4'], a:1, hint:'先排除"三个全是男孩"这一种情况'},
+  {kind:'brain', q:'姐姐比妹妹大 3 岁，5 年后两人的年龄之和是 27 岁。妹妹现在几岁？', o:['5 岁','7 岁','8 岁'], a:1, hint:'5 年后两人一共多加了 10 岁'},
+  {kind:'brain', q:'4 个人要过一座桥，只有一支手电筒，每次最多两人同行，速度取决于慢的那个。四人过桥各需 1、2、5、10 分钟，全部过桥最少要多久？', o:['19 分钟','17 分钟','21 分钟'], a:1, hint:'让最慢的两个人一起过'},
+  {kind:'brain', q:'一个人指着墙上的画说：「画中人的父亲，是我父亲的儿子。」而他没有兄弟姐妹。画中人是谁？', o:['他自己','他的儿子','他的父亲'], a:1, hint:'他没有兄弟，所以"我父亲的儿子"就是他自己'},
+  {kind:'brain', q:'按规律，下一项是？　2, 3, 5, 9, 17, ?', o:['31','33','34'], a:1, hint:'每一项 ×2 再减 1'},
+  {kind:'brain', q:'3 点到 4 点之间，钟表的时针和分针大约在什么时刻重合？', o:['3 点 15 分整','大约 3 点 16 分','大约 3 点 20 分'], a:1, hint:'分针要多追一点点才能赶上时针'},
+  {kind:'brain', q:'用 6 根一样长的火柴，最多能拼出几个大小相等的三角形？', o:['2 个','4 个','6 个'], a:1, hint:'别只在平面上想，试试立体'},
+  {kind:'brain', q:'门外有 3 个开关，对应房间里 3 盏灯，你只能进房间一次。怎样才能分辨每个开关对应哪盏灯？', o:['先开 1 号过一会儿关掉，再开 2 号进屋——亮的是 2 号、摸着发热的是 1 号、剩下是 3 号','三个开关都打开，进屋一眼就看出来','一个一个试，进出三次'], a:0, hint:'灯泡除了会亮，还会…'},
+  {kind:'brain', q:'哪个数字，去掉一半之后正好等于 0？', o:['0','8','10'], a:1, hint:'想的是数字的"样子"，不是它的数值'},
+  {kind:'brain', q:'甲的钱是乙的 2 倍，甲给乙 10 元后，两人钱一样多。甲原来有多少钱？', o:['30 元','40 元','60 元'], a:1, hint:'设乙有 x 元，列个方程'},
+  {kind:'brain', q:'岛上骑士只说真话、无赖只说假话。A 说：「我们两个都是无赖。」那么 A 是？', o:['骑士','无赖','无法确定'], a:1, hint:'先假设 A 是骑士，看会不会自相矛盾'},
+  {kind:'brain', q:'按规律，下一项是？　1, 2, 6, 24, 120, ?', o:['600','720','840'], a:1, hint:'×2、×3、×4、×5…（阶乘）'},
+  {kind:'brain', q:'井深 10 米，蜗牛白天往上爬 3 米，夜里下滑 2 米。它第几天能爬出井口？', o:['第 7 天','第 8 天','第 10 天'], a:1, hint:'最后一天白天爬 3 米就出去了，不会再滑'},
+  {kind:'brain', q:'一个立方体的骰子，相对两面的点数之和都是 7。如果朝上是 2、朝北是 3，那么朝东可能是？', o:['4','5','7'], a:1, hint:'和 2、3 都不冲突的那一面'},
+  {kind:'brain', q:'一根绳子烧完正好 1 小时，但各处粗细不均、烧得不匀。只用两根这样的绳子和打火机，怎样量出 45 分钟？', o:['把一根对折烧','一根两头同时点、另一根只点一头；第一根烧完是 30 分钟，此刻点燃第二根另一头，再烧完就是 45 分钟','两根都两头点'], a:1, hint:'两头一起烧，时间会减半'},
+];
+
+/* 自带恋爱任务（做完点按钮就算通过，不会失败）——更有情趣、更亲密一点 */
+const LOVE = [
+  '凑到他耳边，用最温柔的声音说一句悄悄话 💋',
+  '深深地看进他的眼睛里 10 秒，谁先笑谁认输 😏',
+  '给他一个长长的吻，从 1 数到 5 才可以松开 😘',
+  '说出他身上你最心动、最想亲一口的一个地方 🥰',
+  '主动抱住他撒个娇，或者坐进他怀里赖一会儿 🫶',
+  '在他的脸颊或手背上印一个吻，留下你的唇印 💋',
+  '咬一下他的耳朵，或者用鼻尖蹭蹭他 👂',
+  '悄悄告诉他，今晚你最想和他一起做的一件小浪漫 😈',
+  '十指相扣，把他的手贴在你心口，让他感受你的心跳 💓',
+  '说出第一次见到他时、心里"砰"地一下的那个瞬间 🌙',
+  '摸摸他的头，认真夸他一句「今天也帅得让我犯规」😍',
+  '用你的额头轻轻抵住他的额头，闭上眼睛 3 秒 ✨',
+  '抱住他不撒手，直到他先说出「我爱你」🤍',
+  '对他说出你今晚最想要的一个"专属奖励" 🎁',
+  '给他比一个爱心，再飞一个最甜的吻 💘',
+  '说出一个只属于你们俩的小暗号或昵称，念给他听 💞',
+];
+
+const LOVE_LINES = [
+  '你答对啦，也把我的心答对了。',
+  '这一关，我们又近了一点点。',
+  '666 送给你，愿你想买什么就买什么。',
+  '和你在一起的每一天都想充值。',
+  '你笑起来的样子，比中奖还让我开心。',
+  '钱是小事，你开心才是大事。',
+  '解锁成功——也解锁了我更爱你一点。',
+];
+
+const TOTAL = 18;
+const KEY = 'lovers_voucher_v1';
+/* 18 张券在 5×5 网格里的心形坐标 [行, 列]，按券号 1→18 顺序排列 */
+const HEART_POS = [
+  [1,1],[1,2],[1,4],[1,5],
+  [2,1],[2,2],[2,3],[2,4],[2,5],
+  [3,1],[3,2],[3,3],[3,4],[3,5],
+  [4,2],[4,3],[4,4],
+  [5,3]
+];
+
+/* ---------- state ---------- */
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+function load(){
+  let s;
+  try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){ s = null; }
+  if(!s || !Array.isArray(s.vouchers) || s.vouchers.length!==TOTAL){
+    s = { vouchers:Array.from({length:TOTAL},(_,i)=>({id:i+1,status:'locked'})),
+          lastAttempt:null, intimacy:0 };
+  }
+  return s;
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+let state = load();
+
+/* ---------- render ---------- */
+const $ = id => document.getElementById(id);
+
+function canAttempt(){ return state.lastAttempt !== todayStr(); }
+
+function render(){
+  const unlocked = state.vouchers.filter(v=>v.status!=='locked').length;
+  const used = state.vouchers.filter(v=>v.status==='used').length;
+  $('s-unlocked').innerHTML = unlocked + '<small> / '+TOTAL+'</small>';
+  $('s-used').innerHTML = used + '<small> 张</small>';
+
+  // intimacy
+  const lv = Math.floor(state.intimacy/198)+1;
+  $('intim-num').textContent = state.intimacy;
+  $('intim-lv').textContent = 'Lv.'+lv;
+  $('intim-bar').style.width = ((state.intimacy%198)/198*100)+'%';
+
+  // today status
+  const t = $('today');
+  if(canAttempt()){
+    t.className='today ready';
+    $('today-main').textContent='今天可以挑战一次';
+    $('today-sub').textContent = unlocked>=TOTAL ? '所有券都解锁啦，你最棒 🎉' : '选一张券，开始闯关吧 💗';
+  }else{
+    t.className='today done';
+    $('today-main').textContent='今天的挑战已经用过啦';
+    $('today-sub').textContent='明天再来，我依然在这里等你 🌙';
+  }
+
+  // heart grid
+  const g = $('grid'); g.innerHTML='';
+  state.vouchers.forEach((v,idx)=>{
+    const b=document.createElement('button');
+    b.className='ticket '+v.status;
+    b.setAttribute('role','listitem');
+    const pos = HEART_POS[idx] || [1,1];
+    b.style.gridRow = pos[0]; b.style.gridColumn = pos[1];
+    const icon = v.status==='locked' ? '🔒' : v.status==='unlocked' ? '✨' : '✓';
+    const label = v.status==='locked' ? '待解锁' : v.status==='unlocked' ? '可兑换' : '已兑换';
+    b.setAttribute('aria-label', `第 ${v.id} 张 666 元购物券，${label}`);
+    b.innerHTML=`<span class="shine"></span>
+      <span class="ci">${icon}</span>
+      <span class="cv">666</span>
+      <span class="cn">NO.${String(v.id).padStart(2,'0')}</span>`;
+    b.onclick=()=>tapTicket(v);
+    g.appendChild(b);
+  });
+}
+
+/* ---------- tap ---------- */
+function tapTicket(v){
+  if(v.status==='used'){ toast('这张已经用过啦 💛'); return; }
+  if(v.status==='unlocked'){ openRedeem(v); return; }
+  // locked
+  if(!canAttempt()){ toast('今天已经挑战过啦，明天再来 🌙'); return; }
+  startChallenge(v);
+}
+
+/* ---------- challenge ---------- */
+let cur = null; // {v, qs:[], idx}
+function pick(arr,n){
+  const c=[...arr]; const out=[];
+  while(out.length<n && c.length){ out.push(c.splice(Math.floor(Math.random()*c.length),1)[0]); }
+  return out;
+}
+function buildRound(){
+  const brainPool = [...BRAIN, ...CUSTOM.filter(x=>x&&x.kind==='brain')];
+  const b = pick(brainPool, 2).map(q=>({...q}));
+  const l = pick(LOVE, 1).map(text=>({kind:'love', q:text}));
+  const qs = [...b, ...l];
+  // shuffle order
+  for(let i=qs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [qs[i],qs[j]]=[qs[j],qs[i]]; }
+  return qs;
+}
+function startChallenge(v){
+  // consume today's attempt right away (open = your one chance today)
+  state.lastAttempt = todayStr(); save(); render();
+  cur = { v, qs:buildRound(), idx:0 };
+  openSheet(); renderQuestion();
+}
+function renderQuestion(){
+  const {qs,idx}=cur; const q=qs[idx];
+  const pips = qs.map((_,i)=>`<span class="pip ${i<idx?'on':''} ${i===idx?'cur':''}"></span>`).join('');
+  let body;
+  if(q.kind==='love'){
+    body = `
+      <div class="q-kind love">恋爱任务 · 第 ${idx+1} 关</div>
+      <p class="q-text">${q.q}</p>
+      <p class="love-hint">这一关没有对错，用心去做就好 —— 它只会让我们更亲密 💞</p>
+      <button class="love-do" id="loveDone">我做到啦 ❤️</button>`;
+  }else{
+    const opts = q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('');
+    body = `
+      <div class="q-kind brain">脑力挑战 · 第 ${idx+1} 关</div>
+      <p class="q-text">${q.q}</p>
+      <div class="opts">${opts}</div>
+      ${q.hint?`<p class="love-hint" style="margin-top:16px;opacity:.85">💡 ${q.hint}</p>`:''}`;
+  }
+  $('sheet').innerHTML = `
+    <div class="grab"></div>
+    <div class="q-head">
+      <div class="pips">${pips}</div>
+      <button class="q-close" id="qClose" aria-label="关闭">✕</button>
+    </div>
+    ${body}`;
+  $('qClose').onclick = abortChallenge;
+  if(q.kind==='love'){
+    $('loveDone').onclick = ()=>{ state.intimacy+=66; save(); nextStep(); };
+  }else{
+    $('sheet').querySelectorAll('.opt').forEach(btn=>{
+      btn.onclick = ()=>answer(btn, q);
+    });
+  }
+}
+function answer(btn, q){
+  const chosen = +btn.dataset.i;
+  const opts = $('sheet').querySelectorAll('.opt');
+  opts.forEach(o=>o.style.pointerEvents='none');
+  if(chosen === q.a){
+    btn.classList.add('correct');
+    setTimeout(nextStep, 620);
+  }else{
+    btn.classList.add('wrong');
+    opts[q.a].classList.add('correct');
+    opts.forEach(o=>{ if(o!==btn && o!==opts[q.a]) o.classList.add('dim'); });
+    setTimeout(()=>failChallenge(), 1100);
+  }
+}
+function nextStep(){
+  cur.idx++;
+  if(cur.idx>=cur.qs.length) winChallenge();
+  else renderQuestion();
+}
+
+function winChallenge(){
+  cur.v.status='unlocked';
+  save(); render();
+  burstHearts();
+  const line = LOVE_LINES[Math.floor(Math.random()*LOVE_LINES.length)];
+  $('sheet').innerHTML = `
+    <div class="grab"></div>
+    <div class="result">
+      <div class="big">🎉💗</div>
+      <h3>闯关成功！</h3>
+      <p>你解锁了一张 <b>666 元</b> 购物券。凭这张券，随时找我兑换～</p>
+      <p class="love-line">「${line}」</p>
+      <button class="btn gold" id="rWin" style="margin-top:22px">好耶，收下 ✨</button>
+    </div>`;
+  $('rWin').onclick = closeSheet;
+}
+function failChallenge(){
+  save();
+  $('sheet').innerHTML = `
+    <div class="grab"></div>
+    <div class="result">
+      <div class="big">🥺</div>
+      <h3>差一点点…</h3>
+      <p>这次没有全对，这张券今天先害羞地躲起来了。别灰心，明天再来一次，我陪你 💗</p>
+      <button class="btn primary" id="rFail" style="margin-top:14px">好，明天再战</button>
+    </div>`;
+  $('rFail').onclick = closeSheet;
+}
+function abortChallenge(){
+  // already consumed the daily attempt; confirm to avoid accidental loss
+  if(confirm('现在退出的话，今天这次挑战机会就用掉了哦。确定退出吗？')){
+    closeSheet();
+  }
+}
+
+/* ---------- redeem ---------- */
+function openRedeem(v){
+  cur = { v };
+  openSheet();
+  const code = 'LOVE-'+String(v.id).padStart(2,'0')+'-666';
+  $('sheet').innerHTML = `
+    <div class="grab"></div>
+    <div class="q-head"><div class="q-kind" style="color:var(--gold)">已解锁 · 待兑换</div>
+      <button class="q-close" id="qClose" aria-label="关闭">✕</button></div>
+    <div class="redeem-ticket">
+      <span class="shine"></span>
+      <div class="lbl">NO.${String(v.id).padStart(2,'0')} 购物券</div>
+      <div class="big">¥666</div>
+      <div class="code">${code}</div>
+    </div>
+    <p class="love-hint" style="text-align:center">把这张券给我看一眼，就可以兑换 666 元啦。<br>用过之后点下面，帮我记一下账 😉</p>
+    <button class="btn gold" id="rDo">我要兑换 · 已用掉这张</button>
+    <button class="btn ghost" id="rLater">先留着，以后再用</button>`;
+  $('qClose').onclick = closeSheet;
+  $('rLater').onclick = closeSheet;
+  $('rDo').onclick = ()=>{
+    if(confirm('确定把这张 666 元购物券标记为「已使用」吗？')){
+      v.status='used'; save(); render(); burstHearts(); closeSheet();
+      toast('已兑换 666 元，愿你天天开心 💛');
+    }
+  };
+}
+
+/* ---------- sheet helpers ---------- */
+let sheetLock=false;
+function openSheet(){ const s=$('scrim'); s.classList.add('open'); s.setAttribute('aria-hidden','false');
+  sheetLock=true; setTimeout(()=>{ sheetLock=false; }, 450); }
+function closeSheet(){ const s=$('scrim'); s.classList.remove('open'); s.setAttribute('aria-hidden','true'); cur=null; }
+$('scrim').addEventListener('click', e=>{
+  if(sheetLock) return;               // ignore the tap that just opened the sheet
+  if(e.target===$('scrim')){ if(cur&&cur.qs){ abortChallenge(); } else closeSheet(); }
+});
+
+/* ---------- toast & hearts ---------- */
+let toastT;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2400); }
+function burstHearts(){
+  const box=$('hearts'); const emo=['❤️','💗','💛','✨','💞','🌸'];
+  for(let i=0;i<18;i++){
+    const b=document.createElement('b');
+    b.textContent=emo[Math.floor(Math.random()*emo.length)];
+    b.style.left=(Math.random()*100)+'vw';
+    b.style.animationDelay=(Math.random()*.6)+'s';
+    b.style.fontSize=(18+Math.random()*22)+'px';
+    box.appendChild(b);
+    setTimeout(()=>b.remove(),3000);
+  }
+}
+
+/* ---------- hidden admin: 连点页脚小签名 5 下可重置（给主人用） ---------- */
+let tap=0, tapT;
+$('sig').addEventListener('click', ()=>{
+  tap++; clearTimeout(tapT); tapT=setTimeout(()=>tap=0,1200);
+  if(tap>=5){
+    tap=0;
+    if(confirm('【主人专用】重置所有进度？\n所有券会重新变回未解锁。')){
+      if(confirm('真的确定吗？这会清空所有解锁记录。')){
+        state={ vouchers:Array.from({length:TOTAL},(_,i)=>({id:i+1,status:'locked'})), lastAttempt:null, intimacy:0 };
+        save(); render(); toast('已重置，一切重新开始 🌱');
+      }
+    }
+  }
+});
+
+render();
+</script>
+</body>
+</html>
